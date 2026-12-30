@@ -1,21 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="game/app/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ricochet</title>
+  <link rel="stylesheet" href="game/app/style.css">
 </head>
-<body>
-    <header class="account-bar">
-        <div class="account-links">
-            <a href="#">Log in</a>
-            <a href="#">Sign Up</a>
-        </div>
-
-        <a href="#" class="site-title">Ricochet</a>
-        <a href="#" class="settings-button">⚙</a>
-    </header>
-
-    <button class="start-button" onclick="window.location.href='game.html'">START</button>
+<body class="menu">
+  <canvas id="chasm" aria-hidden="true"></canvas>
+  <script defer src="game/app/chasm.js"></script>
+  <main>
+    <h1 aria-label="Ricochet">Ric<img src="game/app/ricochet.svg" alt="">chet</h1>
+    <p>20,115 blox to break.</p>
+    <a href="game.html">Start game</a>
+  </main>
 </body>
 </html>

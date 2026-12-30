@@ -1,50 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="game/app/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ricochet · Play</title>
+  <link rel="stylesheet" href="game/app/style.css">
+  <script defer src="game/core/grid/grid_view.js"></script>
+  <script defer src="game/core/game.js"></script>
 </head>
-<body>
-    <div class="game-screen">
-        <div class="map-container" id="mapContainer">
-            <canvas id="gameCanvas"></canvas>
-
-            <div class="zoom-controls">
-                <button id="zoomOut">-</button>
-                <button id="zoomIn">+</button>
-            </div>
-        </div>
-
-        <aside class="shop">
-            <div class="shop-header">
-                <h2>Shop</h2>
-
-                <div class="chips-display">
-                    <p>Chips: <span id="chips">0.0</span></p>
-                </div>
-            </div>
-
-            <div id="speedPurchase" class="purchase-panel" hidden>
-                <p>Would you like to purchase?</p>
-                <button id="buySpeedBall">Purchase - 5 chips</button>
-            </div>
-
-            <button class="ball-card" id="speedBallButton">
-                <span class="red-ball-icon"></span>
-                Speed Ball
-                <span id="speedBallCount">1</span>
-            </button>
-
-            <div id="speedUpgrades" class="upgrade-panel" hidden>
-                <h3>Upgrades</h3>
-                <button id="upgradeSpeed">Upgrade Speed</button>
-                <button id="upgradeDamage">Upgrade Damage</button>
-                <button id="upgradeProfit">Upgrade Profit</button>
-            </div>
-        </aside>
-    </div>
-
-    <script type="module" src ="game/core/game.js"></script>
+<body class="play">
+  <main>
+    <section id="mapContainer" aria-label="Playfield">
+      <canvas id="gameCanvas" aria-label="Bouncing balls break blox automatically"></canvas>
+    </section>
+    <header>
+      <div class="balances">
+        <div>Chips<strong id="chips">0.00</strong></div>
+        <div>Blox broken<strong><span id="broken">0</span> <small>/ <span id="total"></span></small></strong></div>
+      </div>
+      <div class="controls">
+        <button id="help" aria-label="How to play" title="How to play">?</button>
+        <button id="pause" aria-label="Pause" title="Pause (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>
+        </button>
+      </div>
+    </header>
+    <button id="resetView" hidden aria-label="Reset view" title="Reset view (0)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>
+    </button>
+    <button id="toggleShop" aria-controls="shop" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 5 12l7 7m7-14-7 7 7 7"/></svg>
+      Upgrades
+    </button>
+    <aside id="shop" aria-label="Upgrades" inert>
+      <div class="shopTitle">
+        <h2>Upgrades</h2>
+        <button id="closeShop" aria-label="Close upgrades">×</button>
+      </div>
+      <div class="income">Chip income <span id="rate" title="Average over the last 10 active seconds">+0.00/s</span></div>
+      <div id="rows">
+        <button id="buySpeedBall" class="upgrade">
+          <span class="label">Balls</span>
+          <span class="stats"><b id="speedBallCount">1</b> → <b id="ballNext">2</b></span>
+          <span class="price"><span class="action">Add</span><b id="ballPrice"></b> chips</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+  <div id="status" role="status"></div>
+  <dialog id="pauseMenu" aria-label="Game paused">
+    <h1 aria-label="Ricochet">Ric<img src="game/app/ricochet.svg" alt="">chet</h1>
+    <p>Paused</p>
+    <button id="resume">Resume</button>
+    <button id="fullscreen" hidden>Enter fullscreen</button>
+  </dialog>
+  <dialog id="instructionsMenu" aria-labelledby="instructions">
+    <h3 id="instructions">How to play</h3>
+    <p>Your ball bounces automatically. Every hit earns chips, and damaged blox darken until they break.</p>
+    <p>Open Upgrades to add balls or improve your whole fleet. Speed makes balls move faster, damage removes more health per hit, and profit multiplies chips per point of damage.</p>
+    <p>Drag to explore. Scroll or pinch to zoom. Use + and − to zoom with the keyboard. Press 0 or tap the crosshair to reset the view. Refreshing starts a new run.</p>
+    <form method="dialog"><button>Got it</button></form>
+  </dialog>
 </body>
 </html>
