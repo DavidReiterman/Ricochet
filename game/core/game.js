@@ -6,6 +6,9 @@ import {gridWidth, gridHeight, gridTotal, originPoint, pixelSize} from "./grid/g
 canvas.width = gridWidth * pixelSize;
 canvas.height = gridHeight * pixelSize;
 
+let chips = 0;
+let zoom =1;
+
 const pixels = new Float32Array(gridWidth * gridHeight);
 
 const balls = [
@@ -71,13 +74,17 @@ function checkPixel(x, y){
 }
 
 function damagePixel(index, damage){
+    let oldDurability = pixels[index];
     pixels[index] = Math.max(0, Math.round((pixels[index] - damage) * 10) / 10);
+    let earned = oldDurability - pixels[index];
+    chips = Math.round((chips + earned) * 10) / 10;
+    document.getElementById("chips").textContent = chips.toFixed(1);
 }
 
 function updateBalls(){
     for (let ball of balls){
-        let nextX = ball.x += ball.vx;
-        let nextY = ball.y += ball.vy;
+        let nextX = ball.x + ball.vx;
+        let nextY = ball.y + ball.vy;
         let hitX = checkPixel(nextX + Math.sign(ball.vx) * ball.radius, ball.y);
 
         if(nextX - ball.radius <= 0 || nextX + ball.radius >= canvas.width){
@@ -101,6 +108,19 @@ function updateBalls(){
         }
     }
 }
+
+function changeZoom(amount){
+    zoom = Math.max(0.25, Math.min(3, zoom * amount));
+    canvas.style.transform = `translate(-50%, -50%) scale(${zoom})`;
+}
+
+document.getElementById("zoomIn").onclick = function(){
+    changeZoom(1.1);
+};
+
+document.getElementById("zoomOut").onclick = function(){
+    changeZoom(1 / 1.1);
+};
 
 function startGame(){
     updateBalls();

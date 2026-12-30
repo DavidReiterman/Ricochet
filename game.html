@@ -9,10 +9,21 @@
     <div class="game-screen">
         <div class="map-container" id="mapContainer">
             <canvas id="gameCanvas"></canvas>
+
+            <div class="zoom-controls">
+                <button id="zoomOut">-</button>
+                <button id="zoomIn">+</button>
+            </div>
         </div>
 
         <aside class="shop">
-            <h2>Shop</h2>
+            <div class="shop-header">
+                <h2>Shop</h2>
+
+                <div class="chips-display">
+                    <p>Chips: <span id="chips">0.0</span></p>
+                </div>
+            </div>
         </aside>
     </div>
 
