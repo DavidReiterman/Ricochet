@@ -20,6 +20,21 @@ const speedBallStats = {
         profit: 1
 };
 
+const speedBallUpgrades = {
+    speed: {
+        cost: 5,
+        amount: 0.5
+    },
+    damage: {
+        cost: 5,
+        amount: 0.1
+    },
+    profit: {
+        cost: 10,
+        amount: 0.1
+    }
+};
+
 function createSpeedBall(){
     let angle = Math.random() * Math.PI * 2;
 
@@ -157,6 +172,43 @@ function updateShop(){
     document.getElementById("speedBallCount").textContent = balls.length;
     document.getElementById("buySpeedBall").textContent = "Purchase - " + speedBallCost + " chips";
     document.getElementById("buySpeedBall").disabled = chips < speedBallCost;
+
+    // Displays purchase options for item selected with context for the users
+    document.getElementById("upgradeSpeed").textContent = "Speed: " + speedBallStats.speed.toFixed(1) + " | " + speedBallUpgrades.speed.cost + " chips";
+    document.getElementById("upgradeDamage").textContent = "Damage: " + speedBallStats.damage.toFixed(1) + " | " + speedBallUpgrades.damage.cost + " chips";
+    document.getElementById("upgradeProfit").textContent = "Profit: " + speedBallStats.profit.toFixed(1) + " | " + speedBallUpgrades.profit.cost + " chips";
+   
+    // Prevents access to upgrades that users can't afford
+    document.getElementById("upgradeSpeed").disabled = chips < speedBallUpgrades.speed.cost;
+    document.getElementById("upgradeDamage").disabled = chips < speedBallUpgrades.damage.cost;
+    document.getElementById("upgradeProfit").disabled = chips < speedBallUpgrades.profit.cost;
+}
+
+function upgradeSpeedBall(stat){
+    let cost = speedBallUpgrades[stat].cost;
+
+    if (chips < cost) {
+        return;
+    }
+
+    chips = Math.round((chips - cost) * 100) / 100;
+
+    let oldSpeed = speedBallStats.speed;
+    speedBallStats[stat] = Math.round((speedBallStats[stat] + speedBallUpgrades[stat].amount) * 10) / 10;
+
+    for (let ball of balls) {
+        if (ball.type === "speed") {
+            if (stat === "speed") {
+                ball.vx *= speedBallStats.speed / oldSpeed;
+                ball.vy *=speedBallStats.speed / oldSpeed;
+            } else {
+                ball[stat] = speedBallStats[stat];
+            }
+        }
+    }
+
+    speedBallUpgrades[stat].cost = Math.ceil(cost * 1.5);
+    updateShop();
 }
 
 document.getElementById("zoomIn").onclick = function(){
@@ -180,6 +232,18 @@ document.getElementById("buySpeedBall").onclick = function(){
         speedBallCost = Math.ceil(speedBallCost * 1.5);
         updateShop();
     }
+};
+
+document.getElementById("upgradeSpeed").onclick = function(){
+    upgradeSpeedBall("speed");
+};
+
+document.getElementById("upgradeDamage").onclick = function(){
+    upgradeSpeedBall("damage");
+};
+
+document.getElementById("upgradeProfit").onclick = function(){
+    upgradeSpeedBall("profit");
 };
 
 function startGame(){
