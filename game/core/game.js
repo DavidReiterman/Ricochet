@@ -7,22 +7,36 @@ canvas.width = gridWidth * pixelSize;
 canvas.height = gridHeight * pixelSize;
 
 let chips = 0;
-let zoom =1;
+let zoom = 1;
+let speedBallCost = 5;
 
 const pixels = new Float32Array(gridWidth * gridHeight);
 
-const balls = [
-    {
+const speedBallStats = {
+        radius: 4,
+        damage: 0.1,
+        speed: 2.5,
+        level: 1,
+        profit: 1
+};
+
+function createSpeedBall(){
+    let angle = Math.random() * Math.PI * 2;
+
+    return {
+        type: "speed",
         x: canvas.width / 2,
         y: canvas.height / 2,
-        radius: 4,
-        vx: 2,
-        vy: 1.5,
-        damage: 0.1,
-        color: "red",
-        level: 1
-    }
-];
+        radius: speedBallStats.radius,
+        vx: Math.cos(angle) * speedBallStats.speed,
+        vy: Math.sin(angle) * speedBallStats.speed,
+        damage: speedBallStats.damage,
+        profit: speedBallStats.profit,
+        color:"red"
+    };
+}
+
+const balls = [createSpeedBall()];
 
 for (let y = 0; y < gridHeight; y++){
     for (let x = 0; x < gridWidth; x++){
@@ -34,26 +48,47 @@ for (let y = 0; y < gridHeight; y++){
     }
 }
 
-function drawGame(){
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    for (let y = 0; y < gridHeight; y++){
-        for (let x =0; x < gridWidth; x++){
-            if (pixels[y * gridWidth + x] > 0) {
-                ctx.fillStyle = "#303030";
-                ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
-                ctx.strokeStyle = "white";
-                ctx.lineWidth = 0.3;
-                ctx.strokeRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
-            }
-        }
-    }
-
+function drawBalls(){
     for (let ball of balls) {
         ctx.beginPath();
         ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-        ctx.fillStyle = ball.color;
+        ctx. fillStyle = ball.color;
         ctx.fill();
+    }
+}
+
+function drawPixel(x, y){
+    let index = y * gridWidth + x;
+
+    ctx.clearRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+
+    if (pixels[index] > 0){
+        ctx.fillStyle = "#303030";
+        ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 0.3;
+        ctx.strokeRect(x * pixelSize + 0.5, y * pixelSize + 0.5, pixelSize -1, pixelSize -1);
+    }
+}
+
+function drawMap(){
+    for (let y = 0; y < gridHeight; y++){
+        for (let x = 0; x < gridWidth; x++){
+            drawPixel(x,y);
+        }
+    }
+}
+
+function eraseBall(ball){
+    let left = Math.max(0, Math.floor((ball.x - ball.radius - 1) / pixelSize));
+    let right = Math.min(gridWidth - 1, Math.floor((ball.x + ball.radius + 1) / pixelSize));
+    let top = Math.max(0, Math.floor((ball.y - ball.radius - 1) / pixelSize));
+    let bottom = Math.min(gridHeight - 1, Math.floor((ball.y + ball.radius + 1) / pixelSize));
+
+    for (let y = top; y <= bottom; y++){
+        for (let x = left; x <= right; x++){
+            drawPixel(x, y);
+        }
     }
 }
 
@@ -73,12 +108,15 @@ function checkPixel(x, y){
     return -1;
 }
 
-function damagePixel(index, damage){
+function damagePixel(index, ball){
     let oldDurability = pixels[index];
-    pixels[index] = Math.max(0, Math.round((pixels[index] - damage) * 10) / 10);
-    let earned = oldDurability - pixels[index];
-    chips = Math.round((chips + earned) * 10) / 10;
-    document.getElementById("chips").textContent = chips.toFixed(1);
+    pixels[index] = Math.max(0, Math.round((pixels[index] - ball.damage) * 10) / 10);
+    if(pixels[index] === 0){
+        drawPixel(index % gridWidth, Math.floor(index / gridWidth));
+    }
+    let earned = (oldDurability - pixels[index]) * ball.profit;
+    chips = Math.round((chips + earned) * 100) / 100;
+    updateShop();
 }
 
 function updateBalls(){
@@ -90,7 +128,7 @@ function updateBalls(){
         if(nextX - ball.radius <= 0 || nextX + ball.radius >= canvas.width){
             ball.vx *= -1;
         } else if (hitX !== -1){
-            damagePixel(hitX, ball.damage);
+            damagePixel(hitX, ball);
             ball.vx *= -1;
         } else {
             ball.x = nextX;
@@ -101,7 +139,7 @@ function updateBalls(){
         if (nextY - ball.radius <= 0 || nextY + ball.radius >= canvas.height){
             ball.vy *= -1;
         } else if (hitY !== -1){
-            damagePixel(hitY, ball.damage);
+            damagePixel(hitY, ball);
             ball.vy *= -1;
         } else {
             ball.y = nextY;
@@ -114,6 +152,13 @@ function changeZoom(amount){
     canvas.style.transform = `translate(-50%, -50%) scale(${zoom})`;
 }
 
+function updateShop(){
+    document.getElementById("chips").textContent = chips.toFixed(2);
+    document.getElementById("speedBallCount").textContent = balls.length;
+    document.getElementById("buySpeedBall").textContent = "Purchase - " + speedBallCost + " chips";
+    document.getElementById("buySpeedBall").disabled = chips < speedBallCost;
+}
+
 document.getElementById("zoomIn").onclick = function(){
     changeZoom(1.1);
 };
@@ -122,10 +167,31 @@ document.getElementById("zoomOut").onclick = function(){
     changeZoom(1 / 1.1);
 };
 
+document.getElementById("speedBallButton").onclick = function(){
+    let selected = this.classList.toggle("selected");
+    document.getElementById("speedPurchase").hidden = !selected;
+    document.getElementById("speedUpgrades").hidden = !selected;
+};
+
+document.getElementById("buySpeedBall").onclick = function(){
+    if (chips >= speedBallCost){
+        chips = Math.round((chips - speedBallCost) * 100) / 100;
+        balls.push(createSpeedBall());
+        speedBallCost = Math.ceil(speedBallCost * 1.5);
+        updateShop();
+    }
+};
+
 function startGame(){
+    for (let ball of balls){
+        eraseBall(ball);
+    }
+
     updateBalls();
-    drawGame();
+    drawBalls();
     requestAnimationFrame(startGame);
 }
 
+drawMap();
+updateShop();
 startGame();

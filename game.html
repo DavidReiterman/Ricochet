@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width", initial-scale="1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="game/app/style.css">
 </head>
 <body>
@@ -23,6 +23,24 @@
                 <div class="chips-display">
                     <p>Chips: <span id="chips">0.0</span></p>
                 </div>
+            </div>
+
+            <div id="speedPurchase" class="purchase-panel" hidden>
+                <p>Would you like to purchase?</p>
+                <button id="buySpeedBall">Purchase - 5 chips</button>
+            </div>
+
+            <button class="ball-card" id="speedBallButton">
+                <span class="red-ball-icon"></span>
+                Speed Ball
+                <span id="speedBallCount">1</span>
+            </button>
+
+            <div id="speedUpgrades" class="upgrade-panel" hidden>
+                <h3>Upgrades</h3>
+                <button id="upgradeSpeed">Upgrade Speed</button>
+                <button id="upgradeDamage">Upgrade Damage</button>
+                <button id="upgradeProfit">Upgrade Profit</button>
             </div>
         </aside>
     </div>

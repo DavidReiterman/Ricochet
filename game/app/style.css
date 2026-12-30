@@ -171,3 +171,59 @@ h1 {
 .zoom-controls button:hover {
     border-color: #b4a17d;
 }
+
+.ball-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: #20282b;
+    border: 1px solid #596164;
+    border-radius: 4px;
+    color: #d9d5ca;
+    cursor: pointer;
+}
+
+.ball-card.selected{
+    border: 2px solid #b4a17d;
+    background: #30393c;
+}
+
+.red-ball-icon{
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: red;
+}
+
+#speedBallCount {
+    margin-left: auto;
+}
+
+.purchase-panel,
+.upgrade-panel {
+    margin-top: 12px;
+    padding: 10px;
+    background-color: #101416;
+    border: 1px solid #596164;
+    border-radius: 4px;
+}
+
+.purchase-panel button,
+.upgrade-panel button{
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    background-color: #30393c;
+    border: 1px solid #596164;
+    border-radius: 4px;
+    color: #d9d5ca;
+    cursor: pointer;
+}
+
+.shop button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
